@@ -1,0 +1,28 @@
+services:
+  freela-frontend:
+    build: .
+    image: freela-frontend:latest
+    container_name: freela-frontend
+    restart: unless-stopped
+    networks:
+      - u-tech
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=u-tech"
+
+      - "traefik.http.routers.freela-frontend.rule=Host(`${FREELA_FRONTEND_HOST}`)"
+      - "traefik.http.routers.freela-frontend.entrypoints=websecure"
+      - "traefik.http.routers.freela-frontend.tls=true"
+      - "traefik.http.routers.freela-frontend.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+
+      - "traefik.http.routers.freela-frontend-http.rule=Host(`${FREELA_FRONTEND_HOST}`)"
+      - "traefik.http.routers.freela-frontend-http.entrypoints=web"
+      - "traefik.http.routers.freela-frontend-http.middlewares=freela-frontend-https-redirect"
+      - "traefik.http.middlewares.freela-frontend-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.freela-frontend-https-redirect.redirectscheme.permanent=true"
+
+      - "traefik.http.services.freela-frontend.loadbalancer.server.port=80"
+
+networks:
+  u-tech:
+    external: true
